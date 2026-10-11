@@ -4,6 +4,36 @@ Code and result files accompanying the paper *The rhombicosidodecahedron is not 
 
 **Preprint (v9):** Zenodo, 5 October 2026, DOI [10.5281/zenodo.23159625](https://doi.org/10.5281/zenodo.23159625)
 
+## The polyhedron (60 vertices)
+
+Let φ = (1+√5)/2. Take the three base points
+
+- (1, 1, φ³)
+- (φ², φ, 2φ)
+- (2+φ, 0, φ²)
+
+For each base point, use its 3 **cyclic permutations** of coordinates, (x, y, z) → (z, x, y) → (y, z, x)
+(not all 6 permutations), and every **sign change** (±). A coordinate that is 0 has no sign to flip, so:
+
+| base point | cyclic perms | signs | vertices |
+|---|---|---|---|
+| (1, 1, φ³) | 3 | 8 | 24 |
+| (φ², φ, 2φ) | 3 | 8 | 24 |
+| (2+φ, 0, φ²) | 3 | 4 | 12 |
+| **total** | | | **60** |
+
+```python
+from itertools import product
+phi = (1 + 5**0.5) / 2
+base = [(1, 1, phi**3), (phi**2, phi, 2*phi), (2 + phi, 0, phi**2)]
+V = set()
+for x, y, z in base:
+    for p in [(x, y, z), (z, x, y), (y, z, x)]:   # cyclic permutations
+        for s in product([1, -1], repeat=3):       # sign changes
+            V.add(tuple(round(c * e, 12) + 0.0 for c, e in zip(p, s)))
+print(len(V))  # 60
+```
+
 ## Requirements
 Python >= 3.10 with `numpy`, `scipy` and `matplotlib` (the float oracle uses `matplotlib.path`). Linear programs
 (`scipy.optimize.linprog`/HiGHS) only produce *witnesses*; every certificate is re-verified in interval arithmetic, and
